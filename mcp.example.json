@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "notification-service": {
+      "url": "http://localhost:8081/mcp",
+      "headers": {
+        "X-API-Key": "notif-dev-key-change-me"
+      }
+    }
+  }
+}
