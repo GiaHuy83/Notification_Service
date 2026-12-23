@@ -404,7 +404,7 @@ func (s *Store) UpsertProviderConfig(ctx context.Context, rec domain.ProviderCon
 			priority = EXCLUDED.priority,
 			config = EXCLUDED.config,
 			updated_at = NOW()`, s.tbl("provider_configs"))
-	_, err := s.db.ExecContext(ctx, q, strings.ToLower(rec.Provider), string(rec.Channel), rec.Enabled, rec.Priority, cfgJSON)
+	_, err = s.db.ExecContext(ctx, q, strings.ToLower(rec.Provider), string(rec.Channel), rec.Enabled, rec.Priority, cfgJSON)
 	return err
 }
 
