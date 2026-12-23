@@ -392,13 +392,9 @@ func (s *Store) DeleteTemplate(ctx context.Context, id string) error {
 }
 
 func (s *Store) UpsertProviderConfig(ctx context.Context, rec domain.ProviderConfigRecord) error {
-	cfgJSON := []byte("{}")
-	if len(rec.Config) > 0 {
-		b, err := json.Marshal(rec.Config)
-		if err != nil {
-			return err
-		}
-		cfgJSON = b
+	cfgJSON, err := encryptConfigJSON(rec.Config)
+	if err != nil {
+		return err
 	}
 	q := fmt.Sprintf(`INSERT INTO %s (provider, channel, enabled, priority, config, updated_at)
 		VALUES ($1,$2,$3,$4,$5,NOW())
@@ -427,10 +423,7 @@ func (s *Store) GetProviderConfig(ctx context.Context, provider string) (*domain
 		return nil, err
 	}
 	rec.Channel = domain.ChannelType(ch)
-	rec.Config = make(map[string]string)
-	if len(cfgBytes) > 0 {
-		_ = json.Unmarshal(cfgBytes, &rec.Config)
-	}
+	rec.Config = decryptConfigJSON(cfgBytes)
 	return &rec, nil
 }
 
@@ -451,10 +444,7 @@ func (s *Store) ListProviderConfigs(ctx context.Context) ([]domain.ProviderConfi
 			return nil, err
 		}
 		rec.Channel = domain.ChannelType(ch)
-		rec.Config = make(map[string]string)
-		if len(cfgBytes) > 0 {
-			_ = json.Unmarshal(cfgBytes, &rec.Config)
-		}
+		rec.Config = decryptConfigJSON(cfgBytes)
 		out = append(out, rec)
 	}
 	return out, rows.Err()
